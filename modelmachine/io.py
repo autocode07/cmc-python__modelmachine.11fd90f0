@@ -70,4 +70,3 @@ class InputOutputUnit:
         data = [int(value, 0) for value in ' '.join(data).split()]
         for address, value in zip(addresses, data):
             self.put_int(address, value)
-
