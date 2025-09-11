@@ -4,6 +4,8 @@
 
 from modelmachine.cpu import CPU_LIST
 
+import warnings
+
 POS = [0, 0]
 MAX_POS = [20, 20]
 
