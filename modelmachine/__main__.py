@@ -32,11 +32,11 @@ def main(argv, stdin, stdout):
         cpu = get_program(filename)
         cpu.run_file(filename)
     elif len(argv) == 2 and argv[1] == "version":
-        print("ModelMachine", VERSION, file=stdout)
-    else:
         print(USAGE, file=stdout)
         if not (len(argv) == 2 and argv[1] == "help"):
             exit(1)
+    else:
+        print("ModelMachine", VERSION, file=stdout)
 
 def exec_main():
     """Hook for testability."""
