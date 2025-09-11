@@ -18,25 +18,50 @@ Available commands:
 
 def main(argv, stdin, stdout):
     """Execute, when user call modelmachine."""
-    stdin = stdin
-    if len(argv) == 2 and argv[1] == "test":
-        path = os.path.abspath(os.path.dirname(__file__))
-        argv[1] = path
-        pytest.main()
-    elif len(argv) == 3 and argv[1] == "debug":
+    """TODO: Implement this function"""
+    if len(argv) < 2:
+        stdout.write(USAGE + '\n')
+        return
+    
+    command = argv[1]
+    
+    if command == 'help':
+        stdout.write(USAGE + '\n')
+    elif command == 'version':
+        stdout.write(f"modelmachine version {VERSION}\n")
+    elif command == 'test':
+        pytest.main([])
+    elif command == 'run':
+        if len(argv) < 3:
+            stdout.write("Error: filename required for run command\n")
+            return
         filename = argv[2]
-        cpu = get_program(filename)
-        debug(cpu)
-    elif len(argv) == 3 and argv[1] == "run":
+        if not os.path.exists(filename):
+            stdout.write(f"Error: file '{filename}' not found\n")
+            return
+        try:
+            program = get_program(filename)
+            cpu = get_cpu()
+            cpu.load_program(program)
+            cpu.run()
+        except Exception as e:
+            stdout.write(f"Error: {e}\n")
+    elif command == 'debug':
+        if len(argv) < 3:
+            stdout.write("Error: filename required for debug command\n")
+            return
         filename = argv[2]
-        cpu = get_program(filename)
-        cpu.run_file(filename)
-    elif len(argv) == 2 and argv[1] == "version":
-        print("ModelMachine", VERSION, file=stdout)
+        if not os.path.exists(filename):
+            stdout.write(f"Error: file '{filename}' not found\n")
+            return
+        try:
+            program = get_program(filename)
+            debug(program)
+        except Exception as e:
+            stdout.write(f"Error: {e}\n")
     else:
-        print(USAGE, file=stdout)
-        if not (len(argv) == 2 and argv[1] == "help"):
-            exit(1)
+        stdout.write(f"Error: unknown command '{command}'\n")
+        stdout.write(USAGE + '\n')
 
 def exec_main():
     """Hook for testability."""
