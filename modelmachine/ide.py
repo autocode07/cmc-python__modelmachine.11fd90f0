@@ -117,13 +117,6 @@ def debug(cpu):
                 need_help = True
                 continue
 
-            for i in range(count):
-                i = i # pylint hack
-                step += 1
-                cpu.control_unit.step()
-                print('step {step}:'.format(step=step))
-                print_registers(cpu)
-
         elif command[0] == "r":
             cpu.control_unit.run()
 
