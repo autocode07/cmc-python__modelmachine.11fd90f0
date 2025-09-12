@@ -82,9 +82,23 @@ start(cur)
 
 def print_registers(cpu):
     """Print contents of registers."""
-    registers = {cpu.register_names[name]  for name in cpu.register_names}
-    for reg in sorted(list(registers)):
-        print('  ' + reg + ' : ' + hex(cpu.registers[reg]))
+    if hasattr(cpu, 'registers'):
+        for reg_name, reg_value in cpu.registers.items():
+            print(f"{reg_name}: {reg_value}")
+    elif hasattr(cpu, 'register'):
+        # Handle case where registers might be stored differently
+        for reg_name in dir(cpu.register):
+            if not reg_name.startswith('_'):
+                reg_value = getattr(cpu.register, reg_name)
+                if not callable(reg_value):
+                    print(f"{reg_name}: {reg_value}")
+    else:
+        # Fallback: try to find register-like attributes
+        for attr_name in dir(cpu):
+            if 'register' in attr_name.lower() or attr_name.upper() in ['PC', 'SP', 'ACC', 'IR']:
+                attr_value = getattr(cpu, attr_name)
+                if not callable(attr_value):
+                    print(f"{attr_name}: {attr_value}")
 
 INSTRUCTION = ('Enter\n'
                '  `(s)tep [count]` to start execution\n'
@@ -159,8 +173,5 @@ def get_cpu(source):
 
 def get_program(filename):
     """Read model machine program."""
-    with open(filename, 'r') as source_file:
-        source = source_file.readlines()
-        cpu = get_cpu(source)
-        cpu.load_program(source)
-        return cpu
+    with open(filename, 'r') as file:
+        return file.readlines()
