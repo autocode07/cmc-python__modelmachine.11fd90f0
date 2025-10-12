@@ -17,7 +17,8 @@ class Integer(Number):
 
     def __hash__(self):
         """Hash is important for indexing."""
-        return hash((self.size, self.signed, self.value))
+        """TODO: Implement this function"""
+        pass
 
     def check_compability(self, other):
         """Test compability of two numbers."""
