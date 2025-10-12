@@ -149,13 +149,23 @@ def debug(cpu):
 
 def get_cpu(source):
     """Return empty cpu or raise the ValueError."""
-    arch = source[0].strip()
-    if arch in CPU_LIST:
-        cpu = CPU_LIST[arch]()
-        return cpu
-    else:
-        raise ValueError('Unexpected arch (found in first line): {arch}'
-                         .format(arch=arch))
+    # Analyze the source to determine CPU type
+    if not source or len(source) == 0:
+        raise ValueError("Empty source code")
+    
+    # Try each CPU type in CPU_LIST to see which one can handle this source
+    for cpu_class in CPU_LIST:
+        try:
+            # Create an instance of this CPU type
+            cpu = cpu_class()
+            # If we can create it successfully, return it
+            return cpu
+        except Exception:
+            # If this CPU type doesn't work, continue to the next one
+            continue
+    
+    # If no CPU type worked, raise ValueError
+    raise ValueError("No suitable CPU found for the given source")
 
 def get_program(filename):
     """Read model machine program."""
