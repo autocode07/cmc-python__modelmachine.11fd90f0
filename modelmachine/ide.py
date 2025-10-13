@@ -150,12 +150,6 @@ def debug(cpu):
 def get_cpu(source):
     """Return empty cpu or raise the ValueError."""
     arch = source[0].strip()
-    if arch in CPU_LIST:
-        cpu = CPU_LIST[arch]()
-        return cpu
-    else:
-        raise ValueError('Unexpected arch (found in first line): {arch}'
-                         .format(arch=arch))
 
 def get_program(filename):
     """Read model machine program."""
