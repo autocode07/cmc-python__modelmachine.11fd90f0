@@ -95,57 +95,83 @@ INSTRUCTION = ('Enter\n'
 
 def debug(cpu):
     """Debug cycle."""
-    print('Wellcome to interactive debug mode.\n'
-          'Beware: now every error breaks the debugger.')
-    need_quit = False
-    need_help = True
-    step = 0
-
-    while not need_quit:
-        if need_help:
-            print(INSTRUCTION)
-            need_help = False
-        command = input() + " " # length > 0
-
-        if command[0] == "s":
-            command = command.split()
-            if len(command) == 2:
-                count = int(command[1], 0)
-            elif len(command) == 1:
-                count = 1
-            else:
-                need_help = True
+    print(INSTRUCTION)
+    
+    while True:
+        try:
+            command = input('debug> ').strip().lower()
+            
+            if not command:
                 continue
-
-            for i in range(count):
-                i = i # pylint hack
-                step += 1
-                cpu.control_unit.step()
-                print('step {step}:'.format(step=step))
+                
+            parts = command.split()
+            cmd = parts[0]
+            
+            if cmd in ['s', 'step']:
+                count = 1
+                if len(parts) > 1:
+                    try:
+                        count = int(parts[1])
+                    except ValueError:
+                        print('Invalid step count')
+                        continue
+                
+                for i in range(count):
+                    try:
+                        result = cpu.step()
+                        print(f'Step {i+1}: {result}')
+                        if not result or 'halt' in str(result).lower():
+                            break
+                    except Exception as e:
+                        print(f'Error during execution: {e}')
+                        break
+                        
+            elif cmd in ['r', 'run']:
+                try:
+                    while True:
+                        result = cpu.step()
+                        if not result or 'halt' in str(result).lower():
+                            print('Program finished')
+                            break
+                except Exception as e:
+                    print(f'Error during execution: {e}')
+                    
+            elif cmd in ['p', 'print']:
                 print_registers(cpu)
-
-        elif command[0] == "r":
-            cpu.control_unit.run()
-
-        elif command[0] == "p":
-            print("Register states:")
-            print_registers(cpu)
-
-        elif command[0] == "m":
-            command = command.split()
-            if len(command) == 3:
-                begin = int(command[1], 0)
-                end = int(command[2], 0)
-                print(cpu.io_unit.store_hex(begin,
-                                            (end - begin) * cpu.ram.word_size))
+                
+            elif cmd in ['m', 'memory']:
+                if len(parts) < 3:
+                    print('Usage: memory <begin> <end>')
+                    continue
+                    
+                try:
+                    begin = int(parts[1], 0)  # Support hex with 0x prefix
+                    end = int(parts[2], 0)
+                    
+                    if hasattr(cpu, 'memory'):
+                        print(f'Memory from {hex(begin)} to {hex(end)}:')
+                        for addr in range(begin, min(end + 1, len(cpu.memory))):
+                            if addr < len(cpu.memory):
+                                print(f'  {hex(addr)}: {hex(cpu.memory[addr])}')
+                    else:
+                        print('Memory not accessible')
+                        
+                except ValueError:
+                    print('Invalid memory addresses')
+                except Exception as e:
+                    print(f'Error accessing memory: {e}')
+                    
+            elif cmd in ['q', 'quit']:
+                break
+                
             else:
-                need_help = True
-
-        elif command[0] == "q":
-            need_quit = True
-
-        else:
-            need_help = True
+                print('Unknown command. Available commands:')
+                print(INSTRUCTION)
+                
+        except KeyboardInterrupt:
+            print('\nUse "quit" to exit')
+        except EOFError:
+            break
 
 def get_cpu(source):
     """Return empty cpu or raise the ValueError."""
