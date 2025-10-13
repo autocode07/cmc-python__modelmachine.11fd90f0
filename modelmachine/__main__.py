@@ -21,15 +21,12 @@ def main(argv, stdin, stdout):
     stdin = stdin
     if len(argv) == 2 and argv[1] == "test":
         path = os.path.abspath(os.path.dirname(__file__))
-        argv[1] = path
         pytest.main()
     elif len(argv) == 3 and argv[1] == "debug":
         filename = argv[2]
-        cpu = get_program(filename)
         debug(cpu)
     elif len(argv) == 3 and argv[1] == "run":
         filename = argv[2]
-        cpu = get_program(filename)
         cpu.run_file(filename)
     elif len(argv) == 2 and argv[1] == "version":
         print("ModelMachine", VERSION, file=stdout)
