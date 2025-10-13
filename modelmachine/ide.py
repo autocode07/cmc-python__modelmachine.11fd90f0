@@ -137,7 +137,7 @@ def debug(cpu):
                 begin = int(command[1], 0)
                 end = int(command[2], 0)
                 print(cpu.io_unit.store_hex(begin,
-                                            (end - begin) * cpu.ram.word_size))
+                                            end * cpu.ram.word_size))
             else:
                 need_help = True
 
