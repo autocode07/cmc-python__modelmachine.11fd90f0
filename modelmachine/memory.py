@@ -206,8 +206,9 @@ class RegisterMemory(AbstractMemory):
     def check_bits_count(self, name, size):
         """Bit count must be equal to word_size."""
         if size != self.register_sizes[name]:
-            raise KeyError('Invalid register {name} size: {size}. Should be {ex_size}'
-                           .format(name=name, size=size,
-                                   ex_size=self.register_sizes[name]))
+            raise ValueError('Size mismatch for register {name}: '
+                            'expected {ex_size}, got {size}'
+                            .format(name=name, size=size,
+                                    ex_size=self.register_sizes[name]))
         else:
             self.word_size = size
