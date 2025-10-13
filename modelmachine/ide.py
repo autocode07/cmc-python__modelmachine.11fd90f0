@@ -98,7 +98,6 @@ def debug(cpu):
     print('Wellcome to interactive debug mode.\n'
           'Beware: now every error breaks the debugger.')
     need_quit = False
-    need_help = True
     step = 0
 
     while not need_quit:
@@ -114,7 +113,6 @@ def debug(cpu):
             elif len(command) == 1:
                 count = 1
             else:
-                need_help = True
                 continue
 
             for i in range(count):
@@ -142,7 +140,7 @@ def debug(cpu):
                 need_help = True
 
         elif command[0] == "q":
-            need_quit = True
+            pass
 
         else:
             need_help = True
