@@ -159,8 +159,6 @@ def get_cpu(source):
 
 def get_program(filename):
     """Read model machine program."""
-    with open(filename, 'r') as source_file:
-        source = source_file.readlines()
-        cpu = get_cpu(source)
-        cpu.load_program(source)
-        return cpu
+    with open(filename, 'r') as file:
+        lines = file.readlines()
+    return lines
