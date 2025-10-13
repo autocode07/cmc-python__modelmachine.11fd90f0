@@ -82,9 +82,9 @@ start(cur)
 
 def print_registers(cpu):
     """Print contents of registers."""
-    registers = {cpu.register_names[name]  for name in cpu.register_names}
-    for reg in sorted(list(registers)):
-        print('  ' + reg + ' : ' + hex(cpu.registers[reg]))
+    for register_name in cpu.registers:
+        register_value = cpu.registers[register_name]
+        print(f"{register_name}: {register_value:04X}")
 
 INSTRUCTION = ('Enter\n'
                '  `(s)tep [count]` to start execution\n'
