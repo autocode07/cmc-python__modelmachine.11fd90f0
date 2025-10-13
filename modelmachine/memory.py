@@ -15,7 +15,12 @@ def big_endian_decode(array, word_size):
 
 def little_endian_decode(array, word_size):
     """Transform array of words to one integer."""
-    return big_endian_decode(reversed(array), word_size)
+    result = 0
+    multiplier = 1
+    for val in array:
+        result += val * multiplier
+        multiplier *= 2 ** word_size
+    return result
 
 def little_endian_encode(value, word_size, bits):
     """Transform long integer to list of small."""
