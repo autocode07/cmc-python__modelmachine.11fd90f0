@@ -130,12 +130,14 @@ class BordachenkovaControlUnit(AbstractControlUnit):
         super().__init__(*vargs, **kvargs)
         self.ir_size = ir_size
         self.address_size = address_size
-
-        # Instruction register
-        for reg in {"IP", "ADDR"}:
-            self.registers.add_register(reg, self.address_size)
-        self.registers.add_register("IR", self.ir_size)
-        self.registers.put("IP", self.START_ADDRESS, self.address_size)
+    
+        # Add basic registers that all control units need
+        self.registers.add_register(self.register_names["IP"], self.address_size)
+        self.registers.add_register(self.register_names["ADDR"], self.address_size) 
+        self.registers.add_register(self.register_names["IR"], self.ir_size)
+    
+        # Initialize IP to start address
+        self.registers.put(self.register_names["IP"], self.START_ADDRESS, self.address_size)
 
 
     def fetch_instruction(self, instruction_size):
